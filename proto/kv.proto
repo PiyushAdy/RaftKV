@@ -1,0 +1,24 @@
+syntax = "proto3";
+package raftkv;
+option go_package = "raftkv/proto;pb";
+
+service KV {
+  rpc Put(Request) returns (Result);
+  rpc Append(Request) returns (Result);
+  rpc Get(Request) returns (Result);
+}
+message Request {
+  string client_id = 1;
+  uint64 seq_num = 2;
+  string key = 3;
+  string value = 4;
+}
+message Result {
+  string value = 1;
+  string error = 2;
+  int32 leader_hint = 3;
+}
+message Command {
+  string method = 1;
+  Request request = 2;
+}
