@@ -1,0 +1,75 @@
+x-node: &node
+  image: raftkv-local
+  build:
+    context: .
+    dockerfile_inline: |
+      FROM golang:1.26 AS build
+      WORKDIR /src
+      COPY go.mod go.sum ./
+      RUN go mod download
+      COPY proto proto
+      COPY pkg pkg
+      COPY cmd/raftkv-node cmd/raftkv-node
+      RUN CGO_ENABLED=0 go build -o /node ./cmd/raftkv-node
+      FROM scratch
+      COPY --from=build /node /node
+      ENTRYPOINT ["/node"]
+
+services:
+  n30:
+    <<: *node
+    profiles: ["3"]
+    command: ["-id", "0", "-listen", ":7000", "-dir", "/data", "-peers", "n30:7000,n31:7000,n32:7000"]
+    ports: ["127.0.0.1:7300:7000"]
+    volumes: ["data30:/data"]
+  n31:
+    <<: *node
+    profiles: ["3"]
+    command: ["-id", "1", "-listen", ":7000", "-dir", "/data", "-peers", "n30:7000,n31:7000,n32:7000"]
+    ports: ["127.0.0.1:7301:7000"]
+    volumes: ["data31:/data"]
+  n32:
+    <<: *node
+    profiles: ["3"]
+    command: ["-id", "2", "-listen", ":7000", "-dir", "/data", "-peers", "n30:7000,n31:7000,n32:7000"]
+    ports: ["127.0.0.1:7302:7000"]
+    volumes: ["data32:/data"]
+  n50:
+    <<: *node
+    profiles: ["5"]
+    command: ["-id", "0", "-listen", ":7000", "-dir", "/data", "-peers", "n50:7000,n51:7000,n52:7000,n53:7000,n54:7000"]
+    ports: ["127.0.0.1:7500:7000"]
+    volumes: ["data50:/data"]
+  n51:
+    <<: *node
+    profiles: ["5"]
+    command: ["-id", "1", "-listen", ":7000", "-dir", "/data", "-peers", "n50:7000,n51:7000,n52:7000,n53:7000,n54:7000"]
+    ports: ["127.0.0.1:7501:7000"]
+    volumes: ["data51:/data"]
+  n52:
+    <<: *node
+    profiles: ["5"]
+    command: ["-id", "2", "-listen", ":7000", "-dir", "/data", "-peers", "n50:7000,n51:7000,n52:7000,n53:7000,n54:7000"]
+    ports: ["127.0.0.1:7502:7000"]
+    volumes: ["data52:/data"]
+  n53:
+    <<: *node
+    profiles: ["5"]
+    command: ["-id", "3", "-listen", ":7000", "-dir", "/data", "-peers", "n50:7000,n51:7000,n52:7000,n53:7000,n54:7000"]
+    ports: ["127.0.0.1:7503:7000"]
+    volumes: ["data53:/data"]
+  n54:
+    <<: *node
+    profiles: ["5"]
+    command: ["-id", "4", "-listen", ":7000", "-dir", "/data", "-peers", "n50:7000,n51:7000,n52:7000,n53:7000,n54:7000"]
+    ports: ["127.0.0.1:7504:7000"]
+    volumes: ["data54:/data"]
+volumes:
+  data30:
+  data31:
+  data32:
+  data50:
+  data51:
+  data52:
+  data53:
+  data54:
